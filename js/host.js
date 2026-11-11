@@ -8,7 +8,7 @@ let round = 1;
 let revealed = false;
 let distortionLevel = 3;
 let qrInstance = null;
-const CAT_PTS = { pais: 1, jugador: 3, marcador: 2 };
+const CAT_PTS = { jugador: 3, marcador: 2 };
 
 // Normaliza marcadores ordenando los goles numéricamente (ej: "2-1" -> "1-2", "1-2" -> "1-2")
 function normalizeScore(scoreStr) {
@@ -293,11 +293,9 @@ function syncReviewVideo() {
     targetBox.innerHTML = '<p class="empty" style="padding-top: 50px;">No hay video cargado</p>';
   }
 
-  const pais = document.getElementById('v-pais').value.trim() || 'No especificado';
   const jug = document.getElementById('v-jugador').value.trim() || 'No especificado';
   const marc = document.getElementById('v-marcador').value.trim() || '0-0';
 
-  document.getElementById('ref-pais').textContent = pais;
   document.getElementById('ref-jugador').textContent = jug;
   document.getElementById('ref-marcador').textContent = marc;
 }
@@ -308,24 +306,20 @@ function renderAssignRows() {
   const container = document.getElementById('assign-table-body');
   const playerList = Object.values(players);
 
-  const officialCountry = cleanString(document.getElementById('v-pais').value);
   const officialScorer = cleanString(document.getElementById('v-jugador').value);
   const officialScoreNorm = normalizeScore(document.getElementById('v-marcador').value);
 
   calculatedGains = {};
 
   container.innerHTML = playerList.map(p => {
-    const last = p.lastAnswer || { country: 'Sin selección', scorer: 'Sin respuesta', home: 0, away: 0 };
-    const playerCountry = cleanString(last.country);
+    const last = p.lastAnswer || { scorer: 'Sin respuesta', home: 0, away: 0 };
     const playerScorer = cleanString(last.scorer);
     const playerScoreNorm = normalizeScore(`${last.home}-${last.away}`);
 
-    const hitCountry = officialCountry.length > 1 && officialCountry === playerCountry;
     const hitScorer = officialScorer.length > 2 && (officialScorer.includes(playerScorer) || playerScorer.includes(officialScorer));
     const hitScore = officialScoreNorm && officialScoreNorm === playerScoreNorm;
 
     let gain = 0;
-    if (hitCountry) gain += CAT_PTS.pais;
     if (hitScorer) gain += CAT_PTS.jugador;
     if (hitScore) gain += CAT_PTS.marcador;
 
@@ -336,10 +330,6 @@ function renderAssignRows() {
         <div class="cell-player">
           <span>${p.avatar || '⚽'}</span>
           <span>${p.name}</span>
-        </div>
-        <div class="cell-val">
-          <span class="badge-hit ${hitCountry ? 'yes' : 'no'}">${hitCountry ? '✓' : '✕'}</span>
-          <span>${last.country || '---'}</span>
         </div>
         <div class="cell-val">
           <span class="badge-hit ${hitScorer ? 'yes' : 'no'}">${hitScorer ? '✓' : '✕'}</span>
@@ -534,7 +524,6 @@ function loadMatchAtIndex(index) {
   document.getElementById('pack-progress').textContent = `${index + 1}/${roomPlaylist.length}`;
 
 // Cargar datos oficiales secretos de la edición Mundial
-  document.getElementById('v-pais').value = match.country || '';
   document.getElementById('v-jugador').value = match.scorer || '';
   document.getElementById('v-marcador').value = match.score || '';
 

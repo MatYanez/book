@@ -46,36 +46,11 @@ async function loadPlayersDatabase() {
     const data = await res.json();
     DB_PLAYERS = Array.isArray(data) ? data : (data.players || []);
     initDropdownData();
-    bindCountrySelectListener();
   } catch (err) {
     DB_PLAYERS = [];
   }
 }
 loadPlayersDatabase();
-
-function bindCountrySelectListener() {
-  const select = document.getElementById('answer-country');
-  if (!select) return;
-
-  select.addEventListener('change', () => {
-    // 1. Limpiar el input de goleador si cambió de país
-    const scorerInput = document.getElementById('answer-scorer');
-    if (scorerInput) scorerInput.value = '';
-    
-    // 2. Cerrar sugerencias abiertas
-    const box = document.getElementById('suggestions-box');
-    if (box) {
-      box.style.display = 'none';
-      box.innerHTML = '';
-    }
-
-    // 3. Sincronizar de inmediato con el filtro del modal
-    const modalCountryInput = document.getElementById('modal-filter-country');
-    if (modalCountryInput) {
-      modalCountryInput.value = select.value.trim();
-    }
-  });
-}
 
 // Avatares: carrusel de fotos circulares con exclusión en tiempo real
 async function loadAvatarsDatabase() {
@@ -255,8 +230,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function resetMobileForm() {
-  const countrySelect = document.getElementById('answer-country');
-  if (countrySelect) countrySelect.value = '';
   document.getElementById('answer-scorer').value = '';
   homeScore = 0;
   awayScore = 0;
@@ -285,16 +258,7 @@ window.adjustScore = function(team, delta) {
 };
 
 window.sendAnswer = async function() {
-  const country = (document.getElementById('answer-country')?.value || '').trim();
   const scorer = (document.getElementById('answer-scorer')?.value || '').trim();
-
-  if (!country) {
-    return showNotification({
-      title: 'Falta el país',
-      message: 'Debes seleccionar qué selección o país anotó el gol.',
-      icon: '🌍'
-    });
-  }
 
   if (!scorer) {
     return showNotification({
@@ -307,7 +271,6 @@ window.sendAnswer = async function() {
   update(ref(db, `rooms/${currentRoom}/players/${myPlayerId}`), {
     submitted: true,
     lastAnswer: { 
-      country, 
       scorer, 
       home: homeScore, 
       away: awayScore 
